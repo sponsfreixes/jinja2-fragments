@@ -1,7 +1,8 @@
 import pytest
+import quart
 
 from jinja2_fragments import BlockNotFoundError
-from jinja2_fragments.quart import render_block
+from jinja2_fragments.quart import render_block, render_blocks
 
 
 class TestQuartRenderBlock:
@@ -45,6 +46,41 @@ class TestQuartRenderBlock:
 
         assert exc.value.block_name == "invalid_block"
         assert exc.value.template_name == "simple_page.html.jinja2"
+
+    @pytest.mark.asyncio
+    async def test_context_processor(self, get_html):
+        app = quart.Quart(__name__)
+        app.config["TESTING"] = True
+        app.jinja_env.lstrip_blocks = True
+        app.jinja_env.trim_blocks = True
+
+        @app.context_processor
+        def inject_template_vars():
+            return {"name": "Guido", "lucky_number": "42"}
+
+        @app.get("/single_block")
+        async def single_block():
+            return await render_block(
+                "nested_blocks_and_variables.html.jinja2", "content"
+            )
+
+        @app.get("/multi_blocks")
+        async def multi_blocks():
+            return await render_blocks(
+                "multiple_blocks.html.jinja2", ["content", "additional_content"]
+            )
+
+        client = app.test_client()
+
+        single_response = await client.get("/single_block")
+        assert await single_response.get_data(True) == get_html(
+            "nested_blocks_and_variables_content.html"
+        )
+
+        multi_response = await client.get("/multi_blocks")
+        assert await multi_response.get_data(True) == get_html(
+            "multiple_blocks_all_blocks.html"
+        )
 
 
 class TestQuartRenderBlocks:

@@ -1,7 +1,8 @@
+import inspect
 import typing
 
 try:
-    from quart import current_app
+    from quart import Quart, current_app
 except ModuleNotFoundError as e:
     raise ModuleNotFoundError(
         "Install quart before using jinja2_fragments.quart"
@@ -18,8 +19,14 @@ except ImportError:
 
     CUSTOM_SIGNAL = True
 
-
 from . import render_block_async, render_blocks_async
+
+# Quart >= 0.23.0 requires AppContext as the first argument to update_template_context
+_UPDATE_CONTEXT_TAKES_CTX = (
+    "ctx" in inspect.signature(Quart.update_template_context).parameters
+)
+if _UPDATE_CONTEXT_TAKES_CTX:
+    from quart.globals import app_ctx
 
 jinja2_fragments_signals = Namespace()
 
@@ -32,6 +39,16 @@ before_render_template_blocks = jinja2_fragments_signals.signal(
     "before-render-template-blocks"
 )
 template_blocks_rendered = jinja2_fragments_signals.signal("template-blocks-rendered")
+
+
+async def _update_template_context(
+    app: typing.Any, context: dict[str, typing.Any]
+) -> None:
+    """Populate template context from registered Quart context processors."""
+    if _UPDATE_CONTEXT_TAKES_CTX:
+        await app.update_template_context(app_ctx._get_current_object(), context)
+    else:
+        await app.update_template_context(context)
 
 
 async def render_block(
@@ -54,7 +71,7 @@ async def render_block(
         The rendered string of the specified block.
     """
     app = current_app  # type: ignore[attr-defined]
-    await app.update_template_context(context)
+    await _update_template_context(app, context)
     if CUSTOM_SIGNAL:
         await before_render_template_block.send(
             app, template_name=template_name, block_name=block_name, context=context
@@ -105,7 +122,7 @@ async def render_blocks(
         The rendered string of the specified blocks.
     """
     app = current_app  # type: ignore[attr-defined]
-    await app.update_template_context(context)
+    await _update_template_context(app, context)
     if CUSTOM_SIGNAL:
         await before_render_template_blocks.send(
             app, template_name=template_name, block_names=block_names, context=context
