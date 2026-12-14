@@ -1,8 +1,61 @@
 import pytest
 import quart
+from conftest import LUCKY_NUMBER, NAME
 
 from jinja2_fragments import BlockNotFoundError
 from jinja2_fragments.quart import render_block, render_blocks
+
+
+@pytest.fixture(scope="session")
+def quart_app():
+    app = quart.Quart(__name__)
+    app.config["TESTING"] = True
+    app.jinja_env.lstrip_blocks = True
+    app.jinja_env.trim_blocks = True
+
+    @app.get("/simple_page")
+    async def simple_page():
+        template = "simple_page.html.jinja2"
+        if (
+            quart.request.args.get("only_content")
+            and quart.request.args["only_content"].lower() != "false"
+        ):
+            return await render_block(template, "content")
+        else:
+            return await quart.render_template(template)
+
+    @app.get("/nested_content")
+    async def nested_content():
+        return await render_block(
+            "nested_blocks_and_variables.html.jinja2",
+            "content",
+            name=NAME,
+            lucky_number=LUCKY_NUMBER,
+        )
+
+    @app.get("/nested_inner")
+    async def nested_inner():
+        return await render_block(
+            "nested_blocks_and_variables.html.jinja2",
+            "inner",
+            lucky_number=LUCKY_NUMBER,
+        )
+
+    @app.get("/multiple_blocks")
+    async def multiple_blocks():
+        return await render_blocks(
+            "multiple_blocks.html.jinja2",
+            ["content", "additional_content"],
+            name=NAME,
+            lucky_number=LUCKY_NUMBER,
+        )
+
+    yield app
+
+
+@pytest.fixture(scope="session")
+def quart_client(quart_app):
+    return quart_app.test_client()
 
 
 class TestQuartRenderBlock:

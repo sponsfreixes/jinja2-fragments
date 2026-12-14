@@ -1,13 +1,68 @@
+import flask
 import pytest
+from conftest import LUCKY_NUMBER, NAME
 
 from jinja2_fragments import BlockNotFoundError
 from jinja2_fragments.flask import (
     before_render_template_block,
     before_render_template_blocks,
     render_block,
+    render_blocks,
     template_block_rendered,
     template_blocks_rendered,
 )
+
+
+@pytest.fixture(scope="session")
+def flask_app():
+    app = flask.Flask(__name__)
+    app.config["TESTING"] = True
+    app.jinja_env.lstrip_blocks = True
+    app.jinja_env.trim_blocks = True
+
+    @app.get("/simple_page")
+    def simple_page():
+        template = "simple_page.html.jinja2"
+        if (
+            flask.request.args.get("only_content")
+            and flask.request.args["only_content"].lower() != "false"
+        ):
+            return render_block(template, "content")
+        else:
+            return flask.render_template(template)
+
+    @app.get("/nested_content")
+    def nested_content():
+        return render_block(
+            "nested_blocks_and_variables.html.jinja2",
+            "content",
+            name=NAME,
+            lucky_number=LUCKY_NUMBER,
+        )
+
+    @app.get("/nested_inner")
+    def nested_inner():
+        return render_block(
+            "nested_blocks_and_variables.html.jinja2",
+            "inner",
+            lucky_number=LUCKY_NUMBER,
+        )
+
+    @app.get("/multiple_blocks")
+    def multiple_blocks():
+        return render_blocks(
+            "multiple_blocks.html.jinja2",
+            ["content", "additional_content"],
+            name=NAME,
+            lucky_number=LUCKY_NUMBER,
+        )
+
+    yield app
+
+
+@pytest.fixture(scope="session")
+def flask_client(flask_app):
+    return flask_app.test_client()
 
 
 class TestFlaskRenderBlock:
