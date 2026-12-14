@@ -37,4 +37,4 @@ jobs:
       - name: Set up Python ${{ matrix.python-version }}
         run: uv python install ${{ matrix.python-version }}
       - name: Test with Nox
-        run: uvx nox --error-on-missing-interpreters -s "tests-${{ matrix.python-version }}"
+        run: uvx nox --error-on-missing-interpreters -p "${{ matrix.python-version }}"
