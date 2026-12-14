@@ -25,7 +25,7 @@ If you're planning to contribute to the project, you can install the package wit
 Testing Installation
 ====================
 
-To run tests, install the package with testing dependencies:
+To run tests, install the package with all testing dependencies (or use a granular group such as ``test-core`` or ``test-flask``):
 
 .. code-block:: bash
 
@@ -37,13 +37,16 @@ And then run the test suite with:
 
     pytest
 
-To run the tests across all supported Python versions (3.11–3.15) with Nox:
+To run ``core`` and per-framework test sessions across all supported Python versions (3.11–3.15) with Nox:
 
 .. code-block:: bash
 
     nox
     # Or without installing Nox:
     uvx nox
+    # Or target a single Python version / session:
+    nox -p 3.15
+    nox -s flask-3.15 -- -k test_signals
 
 Requirements
 ============

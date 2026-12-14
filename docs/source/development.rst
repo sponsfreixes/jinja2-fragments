@@ -58,7 +58,7 @@ We use ``pytest`` for testing in the current environment:
 Testing Across Python Versions with Nox
 ---------------------------------------
 
-We use `Nox <https://nox.thea.codes/>`_ to run the test suite across all supported Python versions (3.11–3.15) defined in ``pyproject.toml``:
+We use `Nox <https://nox.thea.codes/>`_ to run isolated ``core`` and per-framework test sessions (``flask``, ``quart``, ``starlette``, ``fastapi``, ``sanic``, ``litestar``) across all supported Python versions (3.11–3.15) defined in ``pyproject.toml``:
 
 .. code-block:: bash
 
@@ -66,12 +66,16 @@ We use `Nox <https://nox.thea.codes/>`_ to run the test suite across all support
    # Or without installing Nox in your environment:
    uvx nox
 
-To run tests for a specific Python version or forward flags to ``pytest``:
+You can filter by Python version, target a single session, or forward flags to ``pytest``:
 
 .. code-block:: bash
 
-   nox -s tests-3.15
-   nox -- -k test_flask
+   nox -p 3.15
+   nox -s core
+   nox -s flask-3.15
+   nox -s flask-3.15 -- -k test_signals
+
+Individual dependency groups (``test-core``, ``test-flask``, ``test-quart``, ``test-starlette``, ``test-fastapi``, ``test-sanic``, ``test-litestar``) are also defined in ``pyproject.toml`` alongside the full ``tests`` group.
 
 Pre-commit Hooks
 ================

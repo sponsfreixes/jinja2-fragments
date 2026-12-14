@@ -282,11 +282,13 @@ From now on, every time you commit your files on this project, they will be auto
 
 ## How to run tests
 
-You can install pytest and other required dependencies with:
+You can install pytest and all framework test dependencies with:
 
 ```shell
 pip install -e . --group tests
 ```
+
+Individual dependency groups (`test-core`, `test-flask`, `test-quart`, `test-starlette`, `test-fastapi`, `test-sanic`, `test-litestar`) are also defined in `pyproject.toml`.
 
 And then run the test suite with:
 
@@ -296,7 +298,7 @@ pytest
 
 ### Testing across Python versions with Nox
 
-To run the test suite across all supported Python versions (`3.11`–`3.15`) in isolated environments, install the `dev` dependency group and run `nox` (or run it directly without installing via `uvx`):
+To run `core` and all framework integration suites across Python `3.11`–`3.15` in isolated environments, install the `dev` dependency group and run `nox` (or run it directly without installing via `uvx`):
 
 ```shell
 nox
@@ -304,10 +306,12 @@ nox
 uvx nox
 ```
 
-You can target a single Python version or forward arguments to `pytest`:
+You can target a specific Python version, a specific target, or forward arguments to `pytest`:
 
 ```shell
-nox -s tests-3.15
-nox -- -k test_flask
+nox -p 3.15
+nox -s core
+nox -s flask-3.15
+nox -s flask-3.15 -- -k test_signals
 ```
 
