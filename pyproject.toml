@@ -41,6 +41,7 @@ Homepage = "https://jinja2-fragments.readthedocs.io/"
 
 [dependency-groups]
 dev = [
+    "nox>=2025.2.9",
     "pre-commit",
 ]
 tests = [
