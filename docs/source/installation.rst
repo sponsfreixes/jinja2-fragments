@@ -20,7 +20,7 @@ If you're planning to contribute to the project, you can install the package wit
 
 .. code-block:: bash
 
-    pip install -e .[dev]
+    pip install -e . --group dev
 
 Testing Installation
 ====================
@@ -29,7 +29,7 @@ To run tests, install the package with testing dependencies:
 
 .. code-block:: bash
 
-    pip install -e .[tests]
+    pip install -e . --group tests
 
 And then run the test suite with:
 
@@ -37,10 +37,18 @@ And then run the test suite with:
 
     pytest
 
+To run the tests across all supported Python versions (3.11–3.15) with Nox:
+
+.. code-block:: bash
+
+    nox
+    # Or without installing Nox:
+    uvx nox
+
 Requirements
 ============
 
-- Python 3.9+
+- Python 3.11+
 - Jinja2
 
 This package is designed to be lightweight with minimal dependencies.

@@ -267,8 +267,10 @@ This project uses pre-commit hooks to run Ruff and format Python code examples i
 To have that running automatically on your environment, install the project with:
 
 ```shell
-pip install -e .[dev]
+pip install -e . --group dev
 ```
+
+(Or with `uv`: `uv sync --group dev`.)
 
 And then run once:
 
@@ -283,12 +285,29 @@ From now on, every time you commit your files on this project, they will be auto
 You can install pytest and other required dependencies with:
 
 ```shell
-pip install -e .[tests]
+pip install -e . --group tests
 ```
 
 And then run the test suite with:
 
 ```shell
 pytest
+```
+
+### Testing across Python versions with Nox
+
+To run the test suite across all supported Python versions (`3.11`–`3.15`) in isolated environments, install the `dev` dependency group and run `nox` (or run it directly without installing via `uvx`):
+
+```shell
+nox
+# or without installing Nox globally:
+uvx nox
+```
+
+You can target a single Python version or forward arguments to `pytest`:
+
+```shell
+nox -s tests-3.15
+nox -- -k test_flask
 ```
 

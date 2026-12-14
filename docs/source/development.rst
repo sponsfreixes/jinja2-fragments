@@ -10,8 +10,8 @@ Development Environment Setup
 Prerequisites
 -------------
 
-- Python 3.9 or higher
-- pip
+- Python 3.11 or higher
+- pip (or `uv <https://docs.astral.sh/uv/>`_)
 - git
 
 Getting Started
@@ -36,7 +36,9 @@ Getting Started
 
    .. code-block:: bash
 
-      pip install -e ".[dev,tests,docs]"
+      pip install -e . --group dev --group tests --group docs
+      # Or with uv:
+      uv sync --group dev --group tests --group docs
 
 4. Install pre-commit hooks:
 
@@ -47,11 +49,29 @@ Getting Started
 Running Tests
 =============
 
-We use ``pytest`` for testing. To run the tests:
+We use ``pytest`` for testing in the current environment:
 
 .. code-block:: bash
 
    pytest
+
+Testing Across Python Versions with Nox
+---------------------------------------
+
+We use `Nox <https://nox.thea.codes/>`_ to run the test suite across all supported Python versions (3.11–3.15) defined in ``pyproject.toml``:
+
+.. code-block:: bash
+
+   nox
+   # Or without installing Nox in your environment:
+   uvx nox
+
+To run tests for a specific Python version or forward flags to ``pytest``:
+
+.. code-block:: bash
+
+   nox -s tests-3.15
+   nox -- -k test_flask
 
 Pre-commit Hooks
 ================
