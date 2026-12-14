@@ -44,17 +44,46 @@ dev = [
     "nox>=2025.2.9",
     "pre-commit",
 ]
-tests = [
-    "quart >=0.18.0",
+test-core = [
+    "pytest",
+    "pytest_asyncio",
+]
+test-flask = [
+    {include-group = "test-core"},
     "flask >=2.1.0",
+]
+test-quart = [
+    {include-group = "test-core"},
+    "quart >=0.18.0",
+]
+test-starlette = [
+    {include-group = "test-core"},
+    "starlette[full] >= 0.29.0",
+]
+test-fastapi = [
+    {include-group = "test-starlette"},
     "fastapi >= 0.108.0",
+]
+test-sanic = [
+    {include-group = "test-core"},
     "sanic",
     "sanic_ext",
     "sanic_testing",
-    "starlette[full] >= 0.29.0",
-    "pytest",
-    "pytest_asyncio",
+    # sanic-ext 25.12.0 unconditionally imports pydantic without declaring it
+    "pydantic",
+]
+test-litestar = [
+    {include-group = "test-core"},
     "litestar[standard]",
+]
+tests = [
+    {include-group = "test-core"},
+    {include-group = "test-flask"},
+    {include-group = "test-quart"},
+    {include-group = "test-starlette"},
+    {include-group = "test-fastapi"},
+    {include-group = "test-sanic"},
+    {include-group = "test-litestar"},
 ]
 docs = [
     "sphinx>=7.0.0",
